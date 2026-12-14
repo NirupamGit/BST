@@ -13,18 +13,21 @@ Node leftNode;
          
     }
 
+    public void insert(int key) {
+        root = insert(key, root);
+    }
 
-    public void insert(int key, Node node) {
+    private Node insert(int key, Node node) {
         if(node==null) {
-            return;
+            return new Node(key);
         }
         if(key<node.key) {
             node.left=insert(key,node.left);
         }
         else if(key>node.key) {
-            node.right=insert(key, node);
+            node.right=insert(key, node.right);
         }
-        return;
+        return node;
     }
 
     public boolean search(Node node, int key){
@@ -113,6 +116,40 @@ Node leftNode;
         }
         return false;
     }
+
+    // rotates the tree such that the subRoot is replaced with it's right child with subRoot becoming the left child of the new subRoot. prev now points to the new subRoot.
+
+    public void rotateLeft(Node subRoot, Node prev) {
+    Node newRoot = subRoot.right;
+    subRoot.right = newRoot.left;
+    newRoot.left = subRoot;
+    if (prev == null) {
+        root = newRoot;
+    }
+    else if (prev.left == subRoot) {
+        prev.left = newRoot;
+    }
+    else {
+        prev.right = newRoot;
+    }
+}
+    
+    // rotates the tree such that the subRoot is replaced with it's left child with subRoot becoming the right child of the new subRoot. prev now points to the new subRoot.
+
+    public void rotateRight(Node subRoot, Node prev) {
+    Node newRoot = subRoot.left;
+    subRoot.left = newRoot.right;
+    newRoot.right = subRoot;
+    if (prev == null) {
+        root = newRoot;
+    }
+    else if (prev.left == subRoot) {
+    prev.left = newRoot;
+    }
+    else {
+        prev.right = newRoot;
+    }
+    }
     
     private void printTree(Node root, Trunk prev, boolean isLeft)
     {
@@ -156,6 +193,9 @@ Node leftNode;
  
         showTrunks(p.prev);
         System.out.print(p.str);
+    }
+    public static void main(String[] args) {
+
     }
 
 }
