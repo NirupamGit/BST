@@ -1,16 +1,15 @@
 import java.util.ArrayList;
 
 public class BST {
-Node root;
-Node rightNode;
-Node leftNode;
+    Node root;
+    Node rightNode;
+    Node leftNode;
 
-    public BST()
-    {
-         root = null;
-         rightNode=root.right;
-         rightNode=root.left;
-         
+    public BST() {
+        root = null;
+        rightNode = root.right;
+        leftNode = root.left;
+
     }
 
     public void insert(int key) {
@@ -18,19 +17,18 @@ Node leftNode;
     }
 
     private Node insert(int key, Node node) {
-        if(node==null) {
+        if (node == null) {
             return new Node(key);
         }
-        if(key<node.key) {
-            node.left=insert(key,node.left);
-        }
-        else if(key>node.key) {
-            node.right=insert(key, node.right);
+        if (key < node.key) {
+            node.left = insert(key, node.left);
+        } else if (key > node.key) {
+            node.right = insert(key, node.right);
         }
         return node;
     }
 
-    public boolean search(Node node, int key){
+    public boolean search(Node node, int key) {
         if (node == null) {
             return false;
         }
@@ -39,28 +37,25 @@ Node leftNode;
         }
         if (key < node.key) {
             return search(node.left, key);
-        }
-        else {
+        } else {
             return search(node.right, key);
         }
 
     }
 
-    public Node remove(Node node, int key){
-        //empty
-        if(root==null) {
+    public Node remove(Node node, int key) {
+        // empty
+        if (root == null) {
             return null;
         }
-        //is it the root
+        // is it the root
         if (node.key > key) {
             node.left = remove(node.left, key);
-        } 
-        else if (root.key < key) {
+        } else if (root.key < key) {
             node.right = remove(node.right, key);
-        }
-        else {
-            
-            if (root.left == null) { 
+        } else {
+
+            if (root.left == null) {
                 return node.right;
             }
             if (root.right == null) {
@@ -73,6 +68,7 @@ Node leftNode;
         return root;
 
     }
+
     private Node findMin(Node node) {
         while (node.left != null) {
             node = node.left;
@@ -84,21 +80,27 @@ Node leftNode;
         ArrayList<ArrayList<Integer>>result = new ArrayList();
         toString(root, 0, result);
         String resultStr="";
-        for (int i=0; i<result.size(), i++) {
-            resultStr
+        for (int i=0; i<result.size(); i++) {
+            resultStr+=result.get(i);
         }
       
       return resultStr;
     }
+
     private void toString(Node node, int level, ArrayList<ArrayList<Integer>> output) {
-        if(level>=output.size()) {
+        if(node==null) {
+            return;
+        }
+        if (level >= output.size()) {
             output.add(new ArrayList<>());
         }
-        output.get(level).add(node.key);      
-        toString(node.left, level+1, output);  
-        toString(node.right, level+1, output);
-        
-       
+        if(node.left==null) {
+            toString(node.right,level+1, output);
+        }
+        output.get(level).add(node.key);
+        toString(node.left, level + 1, output);
+        toString(node.right, level + 1, output);
+
     }
 
     public boolean isBSTOrNot() {
@@ -110,92 +112,135 @@ Node leftNode;
         if (root == null) {
             return true;
         }
-        // check for current node value with left node value and right node value and recursively check for left sub tree and right sub tree
-        if(root.key >= minValue && root.key <= maxValue && isBSTOrNot(root.left, minValue, root.key) && isBSTOrNot(root.right, root.key, maxValue)){
+        // check for current node value with left node value and right node value and
+        // recursively check for left sub tree and right sub tree
+        if (root.key >= minValue && root.key <= maxValue && isBSTOrNot(root.left, minValue, root.key)
+                && isBSTOrNot(root.right, root.key, maxValue)) {
             return true;
         }
         return false;
     }
 
-    // rotates the tree such that the subRoot is replaced with it's right child with subRoot becoming the left child of the new subRoot. prev now points to the new subRoot.
+    // rotates the tree such that the subRoot is replaced with it's right child with
+    // subRoot becoming the left child of the new subRoot. prev now points to the
+    // new subRoot.
 
     public void rotateLeft(Node subRoot, Node prev) {
-    Node newRoot = subRoot.right;
-    subRoot.right = newRoot.left;
-    newRoot.left = subRoot;
-    if (prev == null) {
-        root = newRoot;
+        Node newRoot = subRoot.right;
+        subRoot.right = newRoot.left;
+        newRoot.left = subRoot;
+        if(prev == null) {
+            newRoot=subRoot;
+        }
+        if (prev.left == subRoot) {
+            prev.left = newRoot;
+        } 
+        else {
+            prev.right = newRoot;
+        }
     }
-    else if (prev.left == subRoot) {
-        prev.left = newRoot;
-    }
-    else {
-        prev.right = newRoot;
-    }
-}
-    
-    // rotates the tree such that the subRoot is replaced with it's left child with subRoot becoming the right child of the new subRoot. prev now points to the new subRoot.
+
+    // rotates the tree such that the subRoot is replaced with it's left child with
+    // subRoot becoming the right child of the new subRoot. prev now points to the
+    // new subRoot.
 
     public void rotateRight(Node subRoot, Node prev) {
-    Node newRoot = subRoot.left;
-    subRoot.left = newRoot.right;
-    newRoot.right = subRoot;
-    if (prev == null) {
-        root = newRoot;
+        Node newRoot = subRoot.left;
+        subRoot.left = newRoot.right;
+        newRoot.right = subRoot;
+        if(prev == null) {
+            newRoot=subRoot;
+        }
+        if (prev.left == subRoot) {
+            prev.left = newRoot;
+        }
+        else {
+            prev.right = newRoot;
+        }
     }
-    else if (prev.left == subRoot) {
-    prev.left = newRoot;
+
+    // returns the height of the node 
+
+    /*Please note*** We defined height as "the number of vertices below the input node in the longest path to a leaf" 
+    which is the more mathematical definition. However for figuring out the balance of our tree it will be a lot easier to define height as 
+    "the number of nodes (including the input node) in the longest path from the node to a leaf". I recommend coding this using the latter definition. */
+    public int height(Node node){
+        int countL = 0;
+        int countR = 0;
+        int highestCount = 0;
+        if(node.left!=null) {
+            countL++;
+            height(node.left);
+        }
+        if(node.right!=null)  {
+            countR++;
+            height(node.right);
+        }
+        if(countL<countR) {
+            highestCount=countR;
+        }
+        else if(countR<countL) {
+            highestCount=countL;
+        }
+        return highestCount;
+
+        
     }
-    else {
-        prev.right = newRoot;
+
+    //returns the balance at the specified node
+    public int balance(Node node){
+        
     }
-    }
-    
-    private void printTree(Node root, Trunk prev, boolean isLeft)
-    {
+
+
+
+    private void printTree(Node root, Trunk prev, boolean isLeft) {
         if (root == null) {
             return;
         }
- 
+
         String prev_str = "    ";
         Trunk trunk = new Trunk(prev, prev_str);
- 
+
         printTree(root.right, trunk, true);
- 
+
         if (prev == null) {
             trunk.str = "———";
-        }
-        else if (isLeft) {
+        } else if (isLeft) {
             trunk.str = ".———";
             prev_str = "   |";
-        }
-        else {
+        } else {
             trunk.str = "`———";
             prev.str = prev_str;
         }
- 
+
         showTrunks(trunk);
         System.out.println(" " + root.key);
- 
+
         if (prev != null) {
             prev.str = prev_str;
         }
         trunk.str = "   |";
- 
+
         printTree(root.left, trunk, false);
     }
-     // please use the following pieces of code to display your tree in a more easy to follow style (Note* you'll need to place the Trunk class in it's own file)
-    public static void showTrunks(Trunk p)
-    {
+
+    // please use the following pieces of code to display your tree in a more easy
+    // to follow style (Note* you'll need to place the Trunk class in it's own file)
+    public static void showTrunks(Trunk p) {
         if (p == null) {
             return;
         }
- 
+
         showTrunks(p.prev);
         System.out.print(p.str);
     }
-    public static void main(String[] args) {
 
+    public static void main(String[] args) {
+        BST bst=new BST();
+        bst.insert(4);
+        bst.insert(5);
+        bst.insert(6);
     }
 
 }
