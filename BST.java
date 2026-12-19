@@ -7,25 +7,30 @@ public class BST {
 
     public BST() {
         root = null;
-        rightNode = root.right;
-        leftNode = root.left;
 
     }
 
     public void insert(int key) {
-        root = insert(key, root);
+        if(root == null){
+            root = new Node(key);
+        }
+        
+        insert(key, root);
     }
 
-    private Node insert(int key, Node node) {
-        if (node == null) {
-            return new Node(key);
+    private void insert(int key, Node node) {
+        if (key < node.key && node.left == null) {
+            node.left = new Node(key);
+        } 
+        if(key < node.key && node.left!=null){
+            insert (key, node.left);
         }
-        if (key < node.key) {
-            node.left = insert(key, node.left);
-        } else if (key > node.key) {
-            node.right = insert(key, node.right);
+        if (key > node.key && node.right==null) {
+            node.right = new Node(key);
         }
-        return node;
+        if(key > node.key && node.right != null){
+            insert (key, node.right);
+        }
     }
 
     public boolean search(Node node, int key) {
@@ -43,6 +48,13 @@ public class BST {
 
     }
 
+    public void remove(int key) {
+        if(root == null){
+            System.out.println("nothing to remove");
+            return;
+        }
+        remove(root,key);
+    }
     public Node remove(Node node, int key) {
         // empty
         if (root == null) {
@@ -130,7 +142,7 @@ public class BST {
         subRoot.right = newRoot.left;
         newRoot.left = subRoot;
         if(prev == null) {
-            newRoot=subRoot;
+            newRoot=root;
         }
         if (prev.left == subRoot) {
             prev.left = newRoot;
@@ -149,7 +161,7 @@ public class BST {
         subRoot.left = newRoot.right;
         newRoot.right = subRoot;
         if(prev == null) {
-            newRoot=subRoot;
+            newRoot=root;
         }
         if (prev.left == subRoot) {
             prev.left = newRoot;
@@ -169,12 +181,10 @@ public class BST {
         int countR = 0;
         int highestCount = 0;
         if(node.left!=null) {
-            countL++;
-            height(node.left);
+            countL+=height(node.left);
         }
         if(node.right!=null)  {
-            countR++;
-            height(node.right);
+            countR+=height(node.right)+1;
         }
         if(countL<countR) {
             highestCount=countR;
@@ -189,12 +199,15 @@ public class BST {
 
     //returns the balance at the specified node
     public int balance(Node node){
-        
+        return height(node.right)-height(node.left);
+    }
+
+   public void printTree(){
+        printTree(root, null, false);
     }
 
 
-
-    private void printTree(Node root, Trunk prev, boolean isLeft) {
+    public void printTree(Node root, Trunk prev, boolean isLeft) {
         if (root == null) {
             return;
         }
@@ -241,6 +254,8 @@ public class BST {
         bst.insert(4);
         bst.insert(5);
         bst.insert(6);
+        bst.insert(7);
+        bst.printTree();
     }
 
 }
