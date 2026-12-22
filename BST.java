@@ -14,11 +14,10 @@ public class BST {
         if(root == null){
             root = new Node(key);
         }
-        
         insert(key, root);
     }
 
-    private void insert(int key, Node node) {
+    private Node insert(int key, Node node) {
         if (key < node.key && node.left == null) {
             node.left = new Node(key);
         } 
@@ -31,6 +30,7 @@ public class BST {
         if(key > node.key && node.right != null){
             insert (key, node.right);
         }
+        return node;
     }
 
     public boolean search(Node node, int key) {
@@ -205,7 +205,38 @@ public class BST {
    public void printTree(){
         printTree(root, null, false);
     }
+    // public void updateNode (Node node, Node prev) {
 
+    // }
+    public Node insertAVL(Node node, int key) {
+        if(root==null) {
+            return new Node(key);
+        }
+        if (key < node.key){
+            node.left = insert(key,node.left);
+        }
+        else if (key > node.key) {
+            node.right = insert(key, node.right);
+        }
+        else {
+            return node;
+        }
+        int balanceFactor = balance(node);
+        // Left-Left case
+        if (balanceFactor > 1 && key < node.left.key) {
+            rotateLeft(node,node.left);
+        }
+        // Right-Right case
+        if (balanceFactor < -1 && key > node.right.key) {
+            rotateRight(node, node.right);
+        }
+        //Left-Right case
+        if(balanceFactor < 1 && key < node.left.right.key) {
+            rotateLeft(node, node.left);
+            rotateRight(node, node.right);
+        }
+        return node;
+    }
 
     public void printTree(Node root, Trunk prev, boolean isLeft) {
         if (root == null) {
@@ -255,6 +286,7 @@ public class BST {
         bst.insert(5);
         bst.insert(6);
         bst.insert(7);
+        bst.rotateLeft(bst.leftNode, bst.root);
         bst.printTree();
     }
 
